@@ -27,6 +27,22 @@ EOT
     ])
     error_message = "must be at least 0"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_data_disk_attachments : (
+        contains(["None", "ReadOnly", "ReadWrite"], v.caching)
+      )
+    ])
+    error_message = "must be one of: None, ReadOnly, ReadWrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_data_disk_attachments : (
+        v.create_option == null || (contains(["Attach", "Empty"], v.create_option))
+      )
+    ])
+    error_message = "must be one of: Attach, Empty"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
