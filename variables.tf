@@ -9,6 +9,11 @@ Required:
 Optional:
     - create_option
     - write_accelerator_enabled
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -18,6 +23,12 @@ EOT
     virtual_machine_id        = string
     create_option             = optional(string)
     write_accelerator_enabled = optional(bool)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

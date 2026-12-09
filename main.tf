@@ -7,5 +7,15 @@ resource "azurerm_virtual_machine_data_disk_attachment" "virtual_machine_data_di
   virtual_machine_id        = each.value.virtual_machine_id
   create_option             = each.value.create_option
   write_accelerator_enabled = each.value.write_accelerator_enabled
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
