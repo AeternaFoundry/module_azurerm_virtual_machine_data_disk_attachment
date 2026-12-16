@@ -33,6 +33,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_data_disk_attachments : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.managed_disk_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_data_disk_attachments : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_machine_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_data_disk_attachments : (
         v.lun >= 0
       )
     ])
@@ -44,7 +60,7 @@ EOT
         contains(["None", "ReadOnly", "ReadWrite"], v.caching)
       )
     ])
-    error_message = "must be one of: None, ReadOnly, ReadWrite"
+    error_message = "must be one of: \"None\", \"ReadOnly\", \"ReadWrite\""
   }
   validation {
     condition = alltrue([
@@ -52,8 +68,7 @@ EOT
         v.create_option == null || (contains(["Attach", "Empty"], v.create_option))
       )
     ])
-    error_message = "must be one of: Attach, Empty"
+    error_message = "must be one of: \"Attach\", \"Empty\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
